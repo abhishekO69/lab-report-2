@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SEC081BCT002</title>
+</head>
+<body>
+<p id="myText">welcome to java script</p>
+<label>new text:</label>
+<input type="text" id="newText">
+<button onclick="changetext()">change text</button>
+<button onclick="changecolor()">change color</button>
+<script>
+    function changetext(){
+        let Text= document.getElementById("newText").value; 
+        document.getElementById("myText").innerHTML=Text;
+    }
+    function changecolor(){
+        let p =document.getElementById("myText");
+        console.log(p.style.color);
+        if(p.style.color==""){
+            p.style.color="red";
+        }
+        else
+        {
+            p.style.color="blue";
+        }
+    }
+</script>
+</body>
+</html>

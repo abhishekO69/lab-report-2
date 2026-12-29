@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SEC081BCT002</title>
+</head>
+<body>
+
+    <h2>Registration Form</h2>
+
+    <form id="myForm" onsubmit="validateForm(event)" novalidate>
+
+        <label>Full Name:</label>
+        <input type="text" id="name">
+        <br><br>
+
+        <label>Email:</label>
+        <input type="text" id="email">
+        <br><br>
+
+        <label>Password:</label>
+        <input type="password" id="password">
+        <br><br>
+
+        <label>Confirm Password:</label>
+        <input type="password" id="confirmPassword">
+        <br><br>
+
+        <label>Age:</label>
+        <input type="number" id="age">
+        <br><br>
+
+        <input type="checkbox" id="terms">
+        <label>I agree to terms & conditions</label>
+        <br><br>
+
+        <button type="submit">Register</button>
+
+        <p id="error"></p>
+
+    </form>
+
+    <h2>Registered Users</h2>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>S.N.</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Age</th>
+            </tr>
+        </thead>
+
+        <tbody id="userList"></tbody>
+    </table>
+
+    <br>
+
+    <button type="button" id="clearBtn"
+    onclick="clearAllUsers()" hidden>
+        Clear All Users
+    </button>
+
+    <script>
+
+        let users = JSON.parse(localStorage.getItem("users")) || [];
+
+        function displayUsers() {
+
+            let table = document.getElementById("userList");
+
+            table.innerHTML = "";
+
+            users.forEach(function(user, index) {
+
+                let row = table.insertRow();
+
+                row.insertCell(0).textContent = index + 1;
+                row.insertCell(1).textContent = user.name;
+                row.insertCell(2).textContent = user.email;
+                row.insertCell(3).textContent = user.age;
+
+            });
+
+        }
+
+        function validateForm(event) {
+
+            event.preventDefault();
+
+            let name = document.getElementById("name").value;
+            let email = document.getElementById("email").value;
+            let password = document.getElementById("password").value;
+            let confirmPassword = document.getElementById("confirmPassword").value;
+            let age = document.getElementById("age").value;
+            let terms = document.getElementById("terms").checked;
+
+            let errors = [];
+
+            if (name.trim() === "" || email.trim() === "" ||
+                password === "" || confirmPassword === "" || age === "") {
+
+                errors.push("All fields are required.");
+            }
+
+            if (name.trim().length < 3) {
+                errors.push("Name must be at least 3 characters.");
+            }
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                errors.push("Please enter a valid email.");
+            }
+
+            if (password.length < 6) {
+                errors.push("Password must be at least 6 characters.");
+            }
+
+            if (password !== confirmPassword) {
+                errors.push("Passwords do not match.");
+            }
+
+            if (age === "" || Number(age) < 18) {
+                errors.push("Age must be 18 or above.");
+            }
+
+            if (!terms) {
+                errors.push("Please agree to terms and conditions.");
+            }
+
+            let existingUser = users.find(function(user) {
+                return user.email.toLowerCase() === email.trim().toLowerCase();
+            });
+
+            if (existingUser) {
+                errors.push("User already registered.");
+                document.getElementById("clearBtn").hidden = false;
+            }
+
+            if (errors.length > 0) {
+
+                document.getElementById("error").innerHTML =
+                errors.join("<br>");
+
+                return;
+            }
+
+            let newUser = {
+                name: name.trim(),
+                email: email.trim(),
+                age: Number(age)
+            };
+
+            users.push(newUser);
+
+            localStorage.setItem("users", JSON.stringify(users));
+
+            displayUsers();
+
+            alert("Registration successful!");
+
+            document.getElementById("myForm").reset();
+
+            document.getElementById("error").innerHTML = "";
+
+        }
+
+        function clearAllUsers() {
+
+            localStorage.removeItem("users");
+
+            users = [];
+
+            displayUsers();
+
+            document.getElementById("clearBtn").hidden = true;
+
+            document.getElementById("error").innerHTML = "";
+
+        }
+
+        displayUsers();
+
+    </script>
+
+</body>
+</html>
